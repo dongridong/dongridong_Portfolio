@@ -1,0 +1,29 @@
+---
+interface Props {
+  youtube?: string;
+  image?: string;
+  alt?: string;
+  label?: string;
+  wide?: boolean;
+}
+const { youtube, image, alt = '', label = 'Demo video', wide = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<div class:list={['media', { wide }]}>
+  {youtube ? (
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${youtube}`}
+      title={alt || label}
+      loading="lazy"
+      allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen
+    ></iframe>
+  ) : image ? (
+    <img src={`${base}${image}`} alt={alt} loading="lazy" />
+  ) : (
+    <>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z"></path></svg>
+      <span>{label}</span>
+    </>
+  )}
+</div>

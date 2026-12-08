@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import { site, experience, research, education } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base>
+  <section class="hero">
+    <div class="eyebrow">{site.role}</div>
+    <h1>{site.headline}</h1>
+    <p class="lead">{site.intro}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#projects">View projects</a>
+      <a class="btn btn-ghost" href="#contact">Get in touch</a>
+    </div>
+    <Media youtube={site.heroYoutube || undefined} label="[Hero reel — whole-body teleoperation dance demo]" wide />
+  </section>
+
+  <section id="projects">
+    <div class="section-head">
+      <div class="eyebrow">01 — Selected Projects</div>
+      <h2>Teleoperation for HRI</h2>
+    </div>
+    <div class="grid">
+      {projects.map((p) => (
+        <a class="card" href={`${base}/projects/${p.id}/`}>
+          <Media image={p.data.thumbnail} alt={p.data.title} />
+          <div class="card-body">
+            <div class="period">{p.data.period}</div>
+            <h3>{p.data.title}</h3>
+            <p>{p.data.summary}</p>
+            <div class="tags">{p.data.tags.map((t) => <span class="tag">{t}</span>)}</div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="section-head">
+      <div class="eyebrow">02 — Experience</div>
+      <h2>Building and showing robots to the world</h2>
+    </div>
+    <div class="exp">
+      <div class="exp-meta">
+        <strong>{experience.company}</strong>
+        <span>{experience.title} · {experience.period}</span>
+      </div>
+      <ul>{experience.bullets.map((b) => <li>{b}</li>)}</ul>
+    </div>
+  </section>
+
+  <section id="publications">
+    <div class="section-head">
+      <div class="eyebrow">03 — Publications &amp; Patents</div>
+      <h2>Research</h2>
+    </div>
+    <div class="rows">
+      {research.map((r) => (
+        <div class="row">
+          <span class="tag">{r.venue}</span>
+          <div>{r.url ? <a href={r.url}>{r.text}</a> : r.text}</div>
+        </div>
+      ))}
+    </div>
+    <p class="note">{education}</p>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="eyebrow">04 — Contact</div>
+    <h2>Let's build robots people actually want to work with.</h2>
+    <div class="contact-links">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={site.github}>GitHub</a>
+      <a href={site.linkedin}>LinkedIn</a>
+    </div>
+  </section>
+</Base>
